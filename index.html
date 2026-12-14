@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Groket — open-world city sandbox</title>
+<meta name="description" content="Groket: an original open-world city driving sandbox that runs in your browser. No download.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#07090b;color:#e9e6df;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#mini{position:absolute;left:16px;bottom:16px;width:190px;height:190px;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.5);background:#1c2a17}
+#speedo{position:absolute;right:20px;bottom:18px;text-align:right;text-shadow:0 2px 6px #000}
+#speedo .v{font:700 54px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:-2px}
+#speedo .u{font:600 13px system-ui;opacity:.8;letter-spacing:2px}
+#speedo .bar{width:190px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:6px;overflow:hidden}
+#speedo .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8e2d0,#f2b134,#e2442f)}
+#stars{position:absolute;right:20px;top:16px;font-size:30px;letter-spacing:3px;text-shadow:0 2px 6px #000}
+#stars span{color:rgba(255,255,255,.18)}#stars span.on{color:#f4c430}#stars.blink span.on{animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{color:#fff}}
+#mission{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(8,10,12,.62);padding:8px 16px;border-radius:10px;font-size:15px;text-align:center;min-width:240px;max-width:70vw;backdrop-filter:blur(4px)}
+#mission b{color:#f4c430}#mission .t{font:700 22px ui-monospace,monospace}
+#arrow{position:absolute;left:50%;top:92px;width:46px;height:46px;margin-left:-23px;filter:drop-shadow(0 2px 4px #000)}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 44px system-ui;letter-spacing:4px;text-shadow:0 4px 18px #000;opacity:0;transition:opacity .3s}
+#hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 14px;border-radius:8px;font-size:14px}
+#fps{position:absolute;left:16px;top:12px;font:600 12px ui-monospace,monospace;opacity:.7;text-shadow:0 1px 2px #000}
+#gear{position:fixed;right:16px;top:58px;pointer-events:auto;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,12,14,.45),rgba(5,6,8,.85));z-index:10}
+.panel{max-width:620px;width:92%;padding:28px 30px;border-radius:16px;background:rgba(14,16,19,.82);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:94vh;overflow:auto}
+h1{font:900 64px/1 system-ui;letter-spacing:10px;background:linear-gradient(180deg,#fff,#c9c2b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.75;margin:8px 0 18px;letter-spacing:2px;font-size:14px;text-transform:uppercase}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button.big{pointer-events:auto;font:800 18px system-ui;letter-spacing:3px;padding:14px 28px;border-radius:10px;border:0;background:#f4c430;color:#14110a;cursor:pointer}
+button.alt{background:#2a2f36;color:#eee}
+select,input[type=range]{pointer-events:auto;font-size:15px;padding:5px 8px;border-radius:6px;background:#22262c;color:#eee;border:1px solid #3a3f46}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin-top:14px;opacity:.9}
+.keys kbd{font:700 12px ui-monospace,monospace;background:#2a2f36;border:1px solid #444;border-bottom-width:3px;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.small{font-size:12px;opacity:.6;margin-top:14px}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:5}
+#stick{position:absolute;left:24px;bottom:220px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:auto}
+#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tbtn{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px system-ui;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center}
+#bE{right:24px;bottom:150px}#bB{right:110px;bottom:110px;font-size:13px}#bR{right:24px;bottom:240px;font-size:12px}
+#camzone{position:absolute;right:0;top:0;width:55%;height:60%;pointer-events:auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hidden">
+  <canvas id="mini" width="190" height="190"></canvas>
+  <div id="speedo"><div class="v" id="spd">0</div><div class="u">KM/H</div><div class="bar"><i id="spdbar"></i></div></div>
+  <div id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+  <div id="mission"></div>
+  <svg id="arrow" viewBox="0 0 46 46"><path d="M23 3 L40 40 L23 31 L6 40 Z" fill="#f4c430" stroke="#000" stroke-width="2"/></svg>
+  <div id="toast"></div>
+  <div id="hint" class="hidden"></div>
+  <div id="fps"></div>
+  <button id="gear">⚙</button>
+</div>
+<div id="touch" class="hidden">
+  <div id="camzone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tbtn" id="bE">E</div>
+  <div class="tbtn" id="bB">BRAKE</div>
+  <div class="tbtn" id="bR">RUN<br>DRIFT</div>
+</div>
+<div id="title" class="screen">
+  <div class="panel">
+    <h1>GROKET</h1>
+    <div class="sub">An original open-world city sandbox</div>
+    <div class="row"><button class="big" id="start">START</button>
+      <label>Quality <select id="q"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></label>
+      <label>Time <input type="range" id="tod" min="0" max="24" step="0.25" value="15.5"></label></div>
+    <div class="keys">
+      <kbd>W A S D / Arrows</kbd><span>Walk / drive (gas, brake/reverse, steer)</span>
+      <kbd>Shift</kbd><span>Run on foot</span>
+      <kbd>Space</kbd><span>Handbrake (drift)</span>
+      <kbd>E / F</kbd><span>Enter or exit a car</span>
+      <kbd>Mouse drag · Q / R</kbd><span>Look around (click for mouse-look, Esc to release)</span>
+      <kbd>V</kbd><span>Camera distance</span>
+      <kbd>H</kbd><span>Horn</span>
+      <kbd>T</kbd><span>Toggle day/night cycle</span>
+      <kbd>P / Esc</kbd><span>Pause &amp; settings</span>
+    </div>
+    <div class="small">Mission: walk or drive into the yellow beacon to pick up a hot parcel, then deliver it across town before the clock runs out. Reckless driving raises your heat. Touch devices get an on-screen stick and buttons.</div>
+  </div>
+</div>
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h1 style="font-size:40px">PAUSED</h1>
+    <div class="row" style="margin-top:18px"><label>Quality <select id="q2"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></label></div>
+    <div class="row"><label>Time of day <input type="range" id="tod2" min="0" max="24" step="0.25"></label> <label><input type="checkbox" id="cyc"> Day/night cycle</label></div>
+    <div class="row"><button class="big" id="resume">RESUME</button></div>
+  </div>
+</div>
+<div id="result" class="screen hidden">
+  <div class="panel" style="text-align:center">
+    <h1 id="resT" style="font-size:46px">DELIVERED</h1>
+    <div class="sub" id="resS"></div>
+    <div class="row" style="justify-content:center"><button class="big" id="retry">RETRY</button><button class="big alt" id="cont">FREE ROAM</button></div>
+  </div>
+</div>
+<div id="err" class="screen hidden"><div class="panel"><h1 style="font-size:32px">WebGL 2 needed</h1><div class="sub" id="errS"></div></div></div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
