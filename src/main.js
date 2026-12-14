@@ -512,7 +512,7 @@ function onImpact(a, b, v) {
   const pc = player.car;
   if (a === pc || b === pc) {
     const o = a === pc ? b : a; sfx.crash(v / 12);
-    if (o.lastHit < clock.elapsedTime - 0.8) { o.lastHit = clock.elapsedTime; if (o.police) addHeat(1.2); else if (o.ai) addHeat(0.5); else if (v > 6) addHeat(0.25); }
+    if (o.lastHit < clock.elapsedTime - 0.8) { o.lastHit = clock.elapsedTime; const psp = Math.hypot(pc.vx, pc.vz); if (psp > 6) { if (o.police) addHeat(1.2); else if (o.ai) addHeat(0.5); else if (v > 6) addHeat(0.25); } }
   }
 }
 function frame() {
