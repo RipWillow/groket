@@ -188,7 +188,7 @@ addEventListener('resize', onResize);
 const sunDir = new THREE.Vector3();
 function updateSky(force) {
   const t = G.timeOfDay;
-  const ang = (t - 6) / 12 * Math.PI; // 0 at 6:00, pi at 18:00
+  const ang = (t - 5.8) / 13.6 * Math.PI; // sunrise ~5:50, sunset ~19:25
   const el = Math.sin(ang) * 1.05; // radians-ish elevation
   const az = Math.PI * 0.25 + ang * 0.8;
   sunDir.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)).normalize();
@@ -388,7 +388,7 @@ function updateMission(dt) {
 // ---------- HUD ----------
 const mini = $('mini'), mctx = mini.getContext('2d');
 let toastT = 0;
-function toast(t, col) { const el = $('toast'); el.textContent = t; el.style.color = col || '#fff'; el.style.opacity = 1; toastT = 2.2; }
+function toast(t, col) { const el = $('toast'); el.textContent = t; el.style.color = col || '#fff'; el.style.opacity = 1; toastT = performance.now() + 2200; }
 function drawHUD(dt) {
   const p = G.playerPos(); const sp = Math.abs(player.car ? player.car.speed || 0 : Math.hypot(player.vx, player.vz));
   $('spd').textContent = Math.round(sp * 3.6); $('spdbar').style.width = Math.min(100, sp * 3.6 / 1.9) + '%';
@@ -421,7 +421,7 @@ function drawHUD(dt) {
   // player arrow
   mctx.save(); mctx.translate(W / 2, W / 2); const ph = player.car ? player.car.h : player.h; mctx.rotate(camH - ph);
   mctx.fillStyle = '#fff'; mctx.strokeStyle = '#000'; mctx.beginPath(); mctx.moveTo(0, -8); mctx.lineTo(6, 7); mctx.lineTo(0, 3); mctx.lineTo(-6, 7); mctx.closePath(); mctx.fill(); mctx.stroke(); mctx.restore();
-  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0; }
+  if (toastT && performance.now() > toastT) { toastT = 0; $('toast').style.opacity = 0; }
 }
 // arrow distance label
 { const a = $('arrow'); const lbl = document.createElement('div'); lbl.className = 'd'; lbl.style.cssText = 'position:absolute;left:50%;top:140px;transform:translateX(-50%);font:700 12px ui-monospace,monospace;text-shadow:0 1px 3px #000'; $('hud').appendChild(lbl);
